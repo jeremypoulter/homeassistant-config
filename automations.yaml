@@ -215,9 +215,9 @@
       - 483adab26aca62ca4fd795e12449b3d0
       - 3567c9130d348178bf587c3b16c9fee4
       entity_id: light.office_lights_office_desk_lights
-  - condition: sun
-    after: sunset
-    before: sunrise
+  - condition: numeric_state
+    entity_id: sensor.athom_presence_sensor_9cec1e_light_sensor
+    below: 50
   - action: light.turn_on
     metadata: {}
     data: {}
