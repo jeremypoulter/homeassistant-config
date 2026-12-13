@@ -1,0 +1,434 @@
+# Office switch 64-bit traffic counters, polled every 60 seconds.
+- unique_id: "office_p1_rx_bytes"
+  name: "Office switch port 1 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.1"
+  <<: &office_counter
+    platform: snmp
+    host: "172.16.1.71"
+    community: !secret gs724t_snmp_community
+    version: "2c"
+    scan_interval: 60
+    accept_errors: true
+    device_class: data_size
+    state_class: total_increasing
+    unit_of_measurement: "B"
+- unique_id: "office_p1_tx_bytes"
+  name: "Office switch port 1 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.1"
+  <<: *office_counter
+- unique_id: "office_p2_rx_bytes"
+  name: "Office switch port 2 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.2"
+  <<: *office_counter
+- unique_id: "office_p2_tx_bytes"
+  name: "Office switch port 2 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.2"
+  <<: *office_counter
+- unique_id: "office_p3_rx_bytes"
+  name: "Office switch port 3 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.3"
+  <<: *office_counter
+- unique_id: "office_p3_tx_bytes"
+  name: "Office switch port 3 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.3"
+  <<: *office_counter
+- unique_id: "office_p4_rx_bytes"
+  name: "Office switch port 4 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.4"
+  <<: *office_counter
+- unique_id: "office_p4_tx_bytes"
+  name: "Office switch port 4 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.4"
+  <<: *office_counter
+- unique_id: "office_p5_rx_bytes"
+  name: "Office switch port 5 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.5"
+  <<: *office_counter
+- unique_id: "office_p5_tx_bytes"
+  name: "Office switch port 5 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.5"
+  <<: *office_counter
+- unique_id: "office_p6_rx_bytes"
+  name: "Office switch port 6 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.6"
+  <<: *office_counter
+- unique_id: "office_p6_tx_bytes"
+  name: "Office switch port 6 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.6"
+  <<: *office_counter
+- unique_id: "office_p7_rx_bytes"
+  name: "Office switch port 7 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.7"
+  <<: *office_counter
+- unique_id: "office_p7_tx_bytes"
+  name: "Office switch port 7 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.7"
+  <<: *office_counter
+- unique_id: "office_p8_rx_bytes"
+  name: "Office switch port 8 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.8"
+  <<: *office_counter
+- unique_id: "office_p8_tx_bytes"
+  name: "Office switch port 8 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.8"
+  <<: *office_counter
+- unique_id: "office_p9_rx_bytes"
+  name: "Office switch port 9 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.9"
+  <<: *office_counter
+- unique_id: "office_p9_tx_bytes"
+  name: "Office switch port 9 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.9"
+  <<: *office_counter
+- unique_id: "office_p10_rx_bytes"
+  name: "Office switch port 10 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.10"
+  <<: *office_counter
+- unique_id: "office_p10_tx_bytes"
+  name: "Office switch port 10 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.10"
+  <<: *office_counter
+- unique_id: "office_p11_rx_bytes"
+  name: "Office switch port 11 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.11"
+  <<: *office_counter
+- unique_id: "office_p11_tx_bytes"
+  name: "Office switch port 11 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.11"
+  <<: *office_counter
+- unique_id: "office_p12_rx_bytes"
+  name: "Office switch port 12 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.12"
+  <<: *office_counter
+- unique_id: "office_p12_tx_bytes"
+  name: "Office switch port 12 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.12"
+  <<: *office_counter
+- unique_id: "office_p13_rx_bytes"
+  name: "Office switch port 13 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.13"
+  <<: *office_counter
+- unique_id: "office_p13_tx_bytes"
+  name: "Office switch port 13 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.13"
+  <<: *office_counter
+- unique_id: "office_p14_rx_bytes"
+  name: "Office switch port 14 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.14"
+  <<: *office_counter
+- unique_id: "office_p14_tx_bytes"
+  name: "Office switch port 14 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.14"
+  <<: *office_counter
+- unique_id: "office_p15_rx_bytes"
+  name: "Office switch port 15 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.15"
+  <<: *office_counter
+- unique_id: "office_p15_tx_bytes"
+  name: "Office switch port 15 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.15"
+  <<: *office_counter
+- unique_id: "office_p16_rx_bytes"
+  name: "Office switch port 16 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.16"
+  <<: *office_counter
+- unique_id: "office_p16_tx_bytes"
+  name: "Office switch port 16 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.16"
+  <<: *office_counter
+- unique_id: "office_p17_rx_bytes"
+  name: "Office switch port 17 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.17"
+  <<: *office_counter
+- unique_id: "office_p17_tx_bytes"
+  name: "Office switch port 17 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.17"
+  <<: *office_counter
+- unique_id: "office_p18_rx_bytes"
+  name: "Office switch port 18 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.18"
+  <<: *office_counter
+- unique_id: "office_p18_tx_bytes"
+  name: "Office switch port 18 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.18"
+  <<: *office_counter
+- unique_id: "office_p19_rx_bytes"
+  name: "Office switch port 19 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.19"
+  <<: *office_counter
+- unique_id: "office_p19_tx_bytes"
+  name: "Office switch port 19 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.19"
+  <<: *office_counter
+- unique_id: "office_p20_rx_bytes"
+  name: "Office switch port 20 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.20"
+  <<: *office_counter
+- unique_id: "office_p20_tx_bytes"
+  name: "Office switch port 20 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.20"
+  <<: *office_counter
+- unique_id: "office_p21_rx_bytes"
+  name: "Office switch port 21 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.21"
+  <<: *office_counter
+- unique_id: "office_p21_tx_bytes"
+  name: "Office switch port 21 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.21"
+  <<: *office_counter
+- unique_id: "office_p22_rx_bytes"
+  name: "Office switch port 22 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.22"
+  <<: *office_counter
+- unique_id: "office_p22_tx_bytes"
+  name: "Office switch port 22 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.22"
+  <<: *office_counter
+- unique_id: "office_p23_rx_bytes"
+  name: "Office switch port 23 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.23"
+  <<: *office_counter
+- unique_id: "office_p23_tx_bytes"
+  name: "Office switch port 23 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.23"
+  <<: *office_counter
+- unique_id: "office_p24_rx_bytes"
+  name: "Office switch port 24 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.24"
+  <<: *office_counter
+- unique_id: "office_p24_tx_bytes"
+  name: "Office switch port 24 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.24"
+  <<: *office_counter
+- unique_id: "office_p25_rx_bytes"
+  name: "Office switch port 25 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.25"
+  <<: *office_counter
+- unique_id: "office_p25_tx_bytes"
+  name: "Office switch port 25 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.25"
+  <<: *office_counter
+- unique_id: "office_p26_rx_bytes"
+  name: "Office switch port 26 received bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.6.26"
+  <<: *office_counter
+- unique_id: "office_p26_tx_bytes"
+  name: "Office switch port 26 transmitted bytes"
+  baseoid: "1.3.6.1.2.1.31.1.1.1.10.26"
+  <<: *office_counter
+
+# Rates are decimal megabytes per second, not megabits per second.
+- unique_id: "office_p1_rx_rate"
+  name: "Office switch port 1 receive rate"
+  source: sensor.office_switch_port_1_received_bytes
+  <<: &office_rate
+    platform: derivative
+    round: 3
+    unit_prefix: "M"
+    unit_time: "s"
+    max_sub_interval:
+      seconds: 120
+- unique_id: "office_p1_tx_rate"
+  name: "Office switch port 1 transmit rate"
+  source: sensor.office_switch_port_1_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p2_rx_rate"
+  name: "Office switch port 2 receive rate"
+  source: sensor.office_switch_port_2_received_bytes
+  <<: *office_rate
+- unique_id: "office_p2_tx_rate"
+  name: "Office switch port 2 transmit rate"
+  source: sensor.office_switch_port_2_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p3_rx_rate"
+  name: "Office switch port 3 receive rate"
+  source: sensor.office_switch_port_3_received_bytes
+  <<: *office_rate
+- unique_id: "office_p3_tx_rate"
+  name: "Office switch port 3 transmit rate"
+  source: sensor.office_switch_port_3_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p4_rx_rate"
+  name: "Office switch port 4 receive rate"
+  source: sensor.office_switch_port_4_received_bytes
+  <<: *office_rate
+- unique_id: "office_p4_tx_rate"
+  name: "Office switch port 4 transmit rate"
+  source: sensor.office_switch_port_4_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p5_rx_rate"
+  name: "Office switch port 5 receive rate"
+  source: sensor.office_switch_port_5_received_bytes
+  <<: *office_rate
+- unique_id: "office_p5_tx_rate"
+  name: "Office switch port 5 transmit rate"
+  source: sensor.office_switch_port_5_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p6_rx_rate"
+  name: "Office switch port 6 receive rate"
+  source: sensor.office_switch_port_6_received_bytes
+  <<: *office_rate
+- unique_id: "office_p6_tx_rate"
+  name: "Office switch port 6 transmit rate"
+  source: sensor.office_switch_port_6_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p7_rx_rate"
+  name: "Office switch port 7 receive rate"
+  source: sensor.office_switch_port_7_received_bytes
+  <<: *office_rate
+- unique_id: "office_p7_tx_rate"
+  name: "Office switch port 7 transmit rate"
+  source: sensor.office_switch_port_7_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p8_rx_rate"
+  name: "Office switch port 8 receive rate"
+  source: sensor.office_switch_port_8_received_bytes
+  <<: *office_rate
+- unique_id: "office_p8_tx_rate"
+  name: "Office switch port 8 transmit rate"
+  source: sensor.office_switch_port_8_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p9_rx_rate"
+  name: "Office switch port 9 receive rate"
+  source: sensor.office_switch_port_9_received_bytes
+  <<: *office_rate
+- unique_id: "office_p9_tx_rate"
+  name: "Office switch port 9 transmit rate"
+  source: sensor.office_switch_port_9_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p10_rx_rate"
+  name: "Office switch port 10 receive rate"
+  source: sensor.office_switch_port_10_received_bytes
+  <<: *office_rate
+- unique_id: "office_p10_tx_rate"
+  name: "Office switch port 10 transmit rate"
+  source: sensor.office_switch_port_10_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p11_rx_rate"
+  name: "Office switch port 11 receive rate"
+  source: sensor.office_switch_port_11_received_bytes
+  <<: *office_rate
+- unique_id: "office_p11_tx_rate"
+  name: "Office switch port 11 transmit rate"
+  source: sensor.office_switch_port_11_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p12_rx_rate"
+  name: "Office switch port 12 receive rate"
+  source: sensor.office_switch_port_12_received_bytes
+  <<: *office_rate
+- unique_id: "office_p12_tx_rate"
+  name: "Office switch port 12 transmit rate"
+  source: sensor.office_switch_port_12_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p13_rx_rate"
+  name: "Office switch port 13 receive rate"
+  source: sensor.office_switch_port_13_received_bytes
+  <<: *office_rate
+- unique_id: "office_p13_tx_rate"
+  name: "Office switch port 13 transmit rate"
+  source: sensor.office_switch_port_13_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p14_rx_rate"
+  name: "Office switch port 14 receive rate"
+  source: sensor.office_switch_port_14_received_bytes
+  <<: *office_rate
+- unique_id: "office_p14_tx_rate"
+  name: "Office switch port 14 transmit rate"
+  source: sensor.office_switch_port_14_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p15_rx_rate"
+  name: "Office switch port 15 receive rate"
+  source: sensor.office_switch_port_15_received_bytes
+  <<: *office_rate
+- unique_id: "office_p15_tx_rate"
+  name: "Office switch port 15 transmit rate"
+  source: sensor.office_switch_port_15_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p16_rx_rate"
+  name: "Office switch port 16 receive rate"
+  source: sensor.office_switch_port_16_received_bytes
+  <<: *office_rate
+- unique_id: "office_p16_tx_rate"
+  name: "Office switch port 16 transmit rate"
+  source: sensor.office_switch_port_16_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p17_rx_rate"
+  name: "Office switch port 17 receive rate"
+  source: sensor.office_switch_port_17_received_bytes
+  <<: *office_rate
+- unique_id: "office_p17_tx_rate"
+  name: "Office switch port 17 transmit rate"
+  source: sensor.office_switch_port_17_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p18_rx_rate"
+  name: "Office switch port 18 receive rate"
+  source: sensor.office_switch_port_18_received_bytes
+  <<: *office_rate
+- unique_id: "office_p18_tx_rate"
+  name: "Office switch port 18 transmit rate"
+  source: sensor.office_switch_port_18_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p19_rx_rate"
+  name: "Office switch port 19 receive rate"
+  source: sensor.office_switch_port_19_received_bytes
+  <<: *office_rate
+- unique_id: "office_p19_tx_rate"
+  name: "Office switch port 19 transmit rate"
+  source: sensor.office_switch_port_19_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p20_rx_rate"
+  name: "Office switch port 20 receive rate"
+  source: sensor.office_switch_port_20_received_bytes
+  <<: *office_rate
+- unique_id: "office_p20_tx_rate"
+  name: "Office switch port 20 transmit rate"
+  source: sensor.office_switch_port_20_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p21_rx_rate"
+  name: "Office switch port 21 receive rate"
+  source: sensor.office_switch_port_21_received_bytes
+  <<: *office_rate
+- unique_id: "office_p21_tx_rate"
+  name: "Office switch port 21 transmit rate"
+  source: sensor.office_switch_port_21_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p22_rx_rate"
+  name: "Office switch port 22 receive rate"
+  source: sensor.office_switch_port_22_received_bytes
+  <<: *office_rate
+- unique_id: "office_p22_tx_rate"
+  name: "Office switch port 22 transmit rate"
+  source: sensor.office_switch_port_22_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p23_rx_rate"
+  name: "Office switch port 23 receive rate"
+  source: sensor.office_switch_port_23_received_bytes
+  <<: *office_rate
+- unique_id: "office_p23_tx_rate"
+  name: "Office switch port 23 transmit rate"
+  source: sensor.office_switch_port_23_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p24_rx_rate"
+  name: "Office switch port 24 receive rate"
+  source: sensor.office_switch_port_24_received_bytes
+  <<: *office_rate
+- unique_id: "office_p24_tx_rate"
+  name: "Office switch port 24 transmit rate"
+  source: sensor.office_switch_port_24_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p25_rx_rate"
+  name: "Office switch port 25 receive rate"
+  source: sensor.office_switch_port_25_received_bytes
+  <<: *office_rate
+- unique_id: "office_p25_tx_rate"
+  name: "Office switch port 25 transmit rate"
+  source: sensor.office_switch_port_25_transmitted_bytes
+  <<: *office_rate
+- unique_id: "office_p26_rx_rate"
+  name: "Office switch port 26 receive rate"
+  source: sensor.office_switch_port_26_received_bytes
+  <<: *office_rate
+- unique_id: "office_p26_tx_rate"
+  name: "Office switch port 26 transmit rate"
+  source: sensor.office_switch_port_26_transmitted_bytes
+  <<: *office_rate

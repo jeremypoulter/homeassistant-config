@@ -27,7 +27,7 @@ climate:
     max_temp: 40
     precision: 0.5
 
-sensor: !include sensors.yaml
+sensor: !include_dir_merge_list sensors.d/
 group: !include groups.yaml
 automation: !include automations.yaml
 script: !include scripts.yaml

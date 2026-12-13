@@ -33,7 +33,7 @@
       state: 'on'
     switch.tasmota_3:
       friendly_name: Plug 1
-      state: unavailable
+      state: 'on'
     switch.tasmota_4:
       friendly_name: Plug 2
       state: 'on'
@@ -259,18 +259,6 @@
       - 'On'
       friendly_name: Christmas Preset
       state: unknown
-    switch.tasmota:
-      friendly_name: Sockets Socket 1
-      state: 'on'
-    switch.tasmota2:
-      friendly_name: Sockets Socket 2
-      state: 'on'
-    switch.tasmota3:
-      friendly_name: Sockets Socket 3
-      state: 'on'
-    switch.tasmota4:
-      friendly_name: Sockets Socket 4
-      state: 'on'
   icon: mdi:string-lights
   metadata: {}
 - id: '1638922719036'
@@ -308,7 +296,7 @@
       state: 'off'
     switch.tasmota_3:
       friendly_name: Plug 1
-      state: unavailable
+      state: 'off'
     switch.tasmota_4:
       friendly_name: Plug 2
       state: 'off'
@@ -534,18 +522,6 @@
       - 'On'
       friendly_name: Christmas Preset
       state: unknown
-    switch.tasmota:
-      friendly_name: Sockets Socket 1
-      state: 'off'
-    switch.tasmota2:
-      friendly_name: Sockets Socket 2
-      state: 'off'
-    switch.tasmota3:
-      friendly_name: Sockets Socket 3
-      state: 'off'
-    switch.tasmota4:
-      friendly_name: Sockets Socket 4
-      state: 'off'
   icon: mdi:string-lights-off
   metadata: {}
 - id: '1640167202019'
@@ -583,7 +559,7 @@
       state: 'on'
     switch.tasmota_3:
       friendly_name: Plug 1
-      state: unavailable
+      state: 'on'
     switch.tasmota_4:
       friendly_name: Plug 2
       state: 'on'
@@ -809,18 +785,6 @@
       - 'On'
       friendly_name: Christmas Preset
       state: unknown
-    switch.tasmota:
-      friendly_name: Sockets Socket 1
-      state: 'on'
-    switch.tasmota2:
-      friendly_name: Sockets Socket 2
-      state: 'on'
-    switch.tasmota3:
-      friendly_name: Sockets Socket 3
-      state: 'on'
-    switch.tasmota4:
-      friendly_name: Sockets Socket 4
-      state: 'on'
   icon: mdi:string-lights
   metadata: {}
 - id: '1641942024843'

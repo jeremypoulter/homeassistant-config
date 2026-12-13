@@ -16,6 +16,7 @@ esp32:
 external_components:
   - source: github://jeremypoulter/weather_station@main
     components: [ft0203]
+    refresh: always
 
 logger:
   level: ${log_level}
