@@ -280,7 +280,7 @@
     target:
       entity_id: select.front_door_wled_preset_2
     data:
-      option: Blue Glitter
+      option: Blue Chase
   mode: single
 - id: '1738101981116'
   alias: Front Door motion detected
