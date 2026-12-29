@@ -7,10 +7,12 @@ esphome:
 esp32:
   board: esp-wrover-kit
   variant: esp32
+  flash_frequency: 80MHz
   framework:
     type: esp-idf
 
 psram:
+  speed: 80MHz
 
 logger:
 
@@ -44,14 +46,20 @@ a2dp_sink:
 
 sendspin:
   id: sendspin_hub
-  task_stack_in_psram: true
+  task_stack_in_psram: false
+
+audio_file:
+  - id: alarm_sound
+    file: "sounds/alarm.wav"
 
 media_source:
+  - platform: audio_file
+    id: alarm_source
   - platform: sendspin
     id: sendspin_source
     sample_rate: 44100
     codecs: [flac, pcm]
-    task_stack_in_psram: true
+    task_stack_in_psram: false
   - platform: a2dp_sink
     id: bluetooth_source
     a2dp_sink_id: bt_hub
@@ -85,10 +93,21 @@ media_player:
       num_channels: 2
       sample_rate: 44100
       sources:
+        - alarm_source
         - sendspin_source
         - bluetooth_source
 
 switch:
+  - platform: template
+    name: "Display Power"
+    id: display_power
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    name: "Alarm Enabled"
+    id: alarm_enabled
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
   - platform: gpio
     id: amplifier_enable
     pin: GPIO21
@@ -109,6 +128,23 @@ switch:
     restore_mode: ALWAYS_OFF
 
 binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO36
+      inverted: true
+      mode:
+        input: true
+    name: Key 1 Stop Alarm
+    filters:
+      - delayed_off: 10ms
+    on_press:
+      - script.stop: ring_alarm
+      - if:
+          condition:
+            lambda: return id(alarm_ringing);
+          then:
+            - media_player.stop: audio_player
+            - globals.set: {id: alarm_ringing, value: "false"}
   - platform: gpio
     pin:
       number: GPIO19
@@ -203,3 +239,195 @@ binary_sensor:
             - media_player.volume_up: audio_player
           else:
             - media_player.volume_up: sendspin_group
+
+# ---- Clock display (MAX7219 on the JTAG header) and alarm ----
+spi:
+  clk_pin: GPIO14
+  mosi_pin: GPIO13
+
+globals:
+  - id: time_sync_done
+    type: bool
+  - id: alarm_ringing
+    type: bool
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: Europe/London
+    on_time_sync:
+      then:
+        - lambda: id(time_sync_done) = true;
+
+datetime:
+  - platform: template
+    name: "Night Mode Start"
+    id: night_mode_start
+    type: time
+    optimistic: true
+    initial_value: "22:00:00"
+    restore_value: true
+  - platform: template
+    name: "Night Mode End"
+    id: night_mode_end
+    type: time
+    optimistic: true
+    initial_value: "07:00:00"
+    restore_value: true
+  - platform: template
+    name: "Alarm Time"
+    id: alarm_time
+    type: time
+    time_id: sntp_time
+    optimistic: true
+    initial_value: "07:00:00"
+    restore_value: true
+    on_time:
+      - then:
+          - if:
+              condition:
+                switch.is_on: alarm_enabled
+              then:
+                - script.execute: ring_alarm
+
+script:
+  - id: ring_alarm
+    mode: single
+    then:
+      - globals.set: {id: alarm_ringing, value: "true"}
+      - media_player.volume_set:
+          id: audio_player
+          volume: 60%
+      # Repeat the double beep for up to 10 minutes
+      - repeat:
+          count: 600
+          then:
+            - media_player.play_media:
+                id: audio_player
+                media_url: "audio-file://alarm_sound"
+            - delay: 1s
+      - globals.set: {id: alarm_ringing, value: "false"}
+
+button:
+  - platform: template
+    name: "Stop Alarm"
+    on_press:
+      - script.stop: ring_alarm
+      - media_player.stop: audio_player
+      - globals.set: {id: alarm_ringing, value: "false"}
+
+select:
+  - platform: template
+    name: "Display Page"
+    id: display_page
+    options: ["Clock", "Text"]
+    initial_option: "Clock"
+    optimistic: true
+
+text:
+  - platform: template
+    name: "Display Text"
+    id: display_text
+    optimistic: true
+    initial_value: "Hello"
+    min_length: 0
+    max_length: 32
+    mode: text
+
+number:
+  - platform: template
+    name: "Display Brightness"
+    id: display_brightness
+    min_value: 0
+    max_value: 15
+    step: 1
+    initial_value: 5
+    optimistic: true
+    restore_value: true
+
+font:
+  - file: "fonts/basis33.ttf"
+    id: digit_font_basis
+    size: 16
+    glyphs: "0123456789 ."
+  - file: "fonts/basis33.ttf"
+    id: digit_font_basis15
+    size: 15
+    glyphs: ": ."
+  - file: "fonts/eight-bit-dragon.otf"
+    id: text_font
+    size: 10
+
+display:
+  - platform: max7219digit
+    id: max_display
+    cs_pin:
+      number: GPIO15
+      ignore_strapping_warning: true
+    num_chips: 4
+    intensity: 5
+    lambda: |-
+      // Display off unless the alarm is ringing
+      bool show = id(display_power).state || id(alarm_ringing);
+      it.turn_on_off(show);
+      if (!show) return;
+
+      // Apply brightness from number entity
+      int brightness = (int)id(display_brightness).state;
+      auto now = id(sntp_time).now();
+
+      // Night mode check
+      int current_minutes = now.hour * 60 + now.minute;
+
+      auto start = id(night_mode_start).state_as_esptime();
+      int start_minutes = start.hour * 60 + start.minute;
+
+      auto end = id(night_mode_end).state_as_esptime();
+      int end_minutes = end.hour * 60 + end.minute;
+
+      bool is_night_mode;
+
+      if (start_minutes > end_minutes) {
+        // Crosses midnight (eg 22:00 to 07:00)
+        is_night_mode = (current_minutes >= start_minutes || current_minutes < end_minutes);
+      } else {
+        is_night_mode = (current_minutes >= start_minutes && current_minutes < end_minutes);
+      }
+      it.intensity(is_night_mode ? 0 : brightness);
+
+      // Flash the whole display while the alarm rings
+      static bool flash = false;
+      if (id(alarm_ringing)) {
+        flash = !flash;
+        it.intensity(15);
+        it.invert_on_off(flash);
+        it.strftime(0, 5, id(digit_font_basis), TextAlign::CENTER_LEFT, "%H", now);
+        it.strftime(17, 5, id(digit_font_basis), TextAlign::CENTER_LEFT, "%M", now);
+        return;
+      }
+
+      // Page: Text
+      if (id(display_page).current_option() == "Text") {
+        it.invert_on_off(false);
+        std::string text = id(display_text).state;
+        it.print(0, 0, id(text_font), text.c_str());
+        return;
+      }
+
+      // Page: Clock (default)
+      if (!id(time_sync_done)) {
+        it.print(0, 5, id(digit_font_basis), ". . . . . . . .");
+        it.invert_on_off(true);
+        return;
+      }
+      it.invert_on_off(false);
+      auto time = id(sntp_time).now();
+      static bool clock_should_blink = true;
+
+      it.strftime(0, 5, id(digit_font_basis), TextAlign::CENTER_LEFT, "%H", time);
+
+      if (is_night_mode || clock_should_blink) {
+        it.strftime(12, 4, id(digit_font_basis15), TextAlign::CENTER_LEFT, ":", time);
+      }
+      it.strftime(17, 5, id(digit_font_basis), TextAlign::CENTER_LEFT, "%M", time);
+      clock_should_blink = !clock_should_blink;
