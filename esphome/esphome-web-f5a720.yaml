@@ -4,7 +4,7 @@ substitutions:
 esphome:
   name: esphome-web-f5a720
   friendly_name: ESP32 Audio Kit
-  min_version: 2026.4.0
+  min_version: 2026.12.0
   name_add_mac_suffix: false
 
 esp32:
@@ -53,7 +53,7 @@ sendspin:
 
 audio_file:
   - id: alarm_sound
-    file: "sounds/alarm.wav"
+    file: "sounds/alarm.flac"
 
 media_source:
   - platform: audio_file
@@ -66,22 +66,79 @@ media_source:
   - platform: a2dp_sink
     id: bluetooth_source
     a2dp_sink_id: bt_hub
+  # Fetches Home Assistant's spoken replies
+  - platform: audio_http
+    id: reply_source
 
 i2s_audio:
   id: i2s_audio_bus
   i2s_lrclk_pin: GPIO26
   i2s_bclk_pin: GPIO27
+  # Lets the mic run on the same bus as the speakers
+  full_duplex: true
 
 speaker:
   - platform: i2s_audio
     id: audio_output
     i2s_audio_id: i2s_audio_bus
     dac_type: external
-    i2s_dout_pin: GPIO25
+    i2s_dout_pin:
+      number: GPIO25
+      allow_other_uses: true
     channel: stereo
     sample_rate: 44100
     bits_per_sample: 16bit
     buffer_duration: 100ms
+  # Same output, for spoken replies. Only one of the two can play at a time.
+  - platform: i2s_audio
+    id: reply_output
+    i2s_audio_id: i2s_audio_bus
+    dac_type: external
+    i2s_dout_pin:
+      number: GPIO25
+      allow_other_uses: true
+    channel: stereo
+    sample_rate: 44100
+    bits_per_sample: 16bit
+    buffer_duration: 100ms
+
+microphone:
+  - platform: i2s_audio
+    id: board_mics
+    i2s_audio_id: i2s_audio_bus
+    adc_type: external
+    i2s_din_pin: GPIO35
+    channel: stereo
+    sample_rate: 44100
+    bits_per_sample: 16bit
+    correct_dc_offset: true
+  # Voice needs 16 kHz; the codec runs at 44.1 kHz
+  - platform: resampler
+    id: talk_mic
+    microphone:
+      microphone: board_mics
+      channels: 0
+    sample_rate: 16000
+
+voice_assistant:
+  id: assistant
+  microphone: talk_mic
+  media_player: audio_player
+  on_listening:
+    - if:
+        condition:
+          lambda: return id(talk_replied);
+        then:
+          - script.execute: reopen_mic
+        else:
+          - globals.set: {id: talk_text, value: '"TALK"'}
+  on_stt_vad_end:
+    - globals.set: {id: talk_text, value: '"WAIT"'}
+  on_tts_start:
+    - globals.set: {id: talk_text, value: '""'}
+    - globals.set: {id: talk_replied, value: "true"}
+  on_error:
+    - globals.set: {id: talk_text, value: '"ERR"'}
 
 media_player:
   - platform: sendspin
@@ -99,6 +156,13 @@ media_player:
         - alarm_source
         - sendspin_source
         - bluetooth_source
+    announcement_pipeline:
+      speaker: reply_output
+      format: FLAC
+      num_channels: 2
+      sample_rate: 44100
+      sources:
+        - reply_source
 
 switch:
   - platform: template
@@ -248,10 +312,22 @@ binary_sensor:
     filters:
       - delayed_on: 20ms
       - delayed_off: 20ms
-    # Press: snooze straight away. Keep holding for 2s: stop until the next alarm.
+    # While ringing, press: snooze straight away. Keep holding for 2s: stop until the next alarm.
+    # Otherwise, a short press talks to Home Assistant. Press again to cancel.
     on_press:
+      - globals.set: {id: press_was_snooze, value: !lambda "return id(alarm_ringing);"}
       - script.execute: snooze_alarm
     on_multi_click:
+      - timing:
+          - ON FOR AT MOST 1s
+          - OFF FOR AT LEAST 10ms
+        invalid_cooldown: 0ms
+        then:
+          - if:
+              condition:
+                lambda: return !id(press_was_snooze);
+              then:
+                - script.execute: talk_button
       - timing:
           - ON FOR AT LEAST 2s
         # A hold straight after a short press must still count
@@ -269,6 +345,17 @@ globals:
     type: bool
   - id: alarm_ringing
     type: bool
+  - id: press_was_snooze
+    type: bool
+  # Shown instead of the clock while talking; empty shows the clock
+  - id: talk_text
+    type: std::string
+  # True once Home Assistant has replied, so the next listen is a follow-up
+  - id: talk_replied
+    type: bool
+  # Which player to start again after talking: 0 none, 1 Music Assistant, 2 Bluetooth
+  - id: talk_resume
+    type: int
 
 time:
   - platform: sntp
@@ -314,6 +401,10 @@ script:
   - id: ring_alarm
     mode: single
     then:
+      # The alarm takes over from talking
+      - script.stop: talk
+      - voice_assistant.stop:
+      - globals.set: {id: talk_text, value: '""'}
       - globals.set: {id: alarm_ringing, value: "true"}
       - media_player.volume_set:
           id: audio_player
@@ -360,6 +451,99 @@ script:
     then:
       - script.stop: snooze_timer
       - script.execute: silence_alarm
+  - id: talk_button
+    then:
+      - if:
+          condition:
+            script.is_running: talk
+          then:
+            - voice_assistant.stop:
+          else:
+            - script.execute: talk
+  # Home Assistant can keep listening after a reply. The reply's speaker stops
+  # after the mic has opened and cuts off its sound, so open the mic again.
+  - id: reopen_mic
+    mode: single
+    then:
+      - wait_until:
+          condition:
+            and:
+              - speaker.is_stopped: audio_output
+              - speaker.is_stopped: reply_output
+          timeout: 3s
+      - if:
+          condition:
+            lambda: return id(talk_mic).is_running();
+          then:
+            - lambda: id(board_mics).stop();
+            - wait_until:
+                condition:
+                  lambda: return id(board_mics).is_stopped();
+                timeout: 1s
+            # Only if the talk hasn't ended meanwhile, or the mic would stay on
+            - if:
+                condition:
+                  lambda: return !id(talk_mic).is_stopped();
+                then:
+                  - lambda: id(board_mics).start();
+                  - globals.set: {id: talk_text, value: '"TALK"'}
+  - id: talk
+    mode: single
+    then:
+      - globals.set: {id: talk_resume, value: "0"}
+      - globals.set: {id: talk_replied, value: "false"}
+      - if:
+          condition:
+            voice_assistant.connected:
+          then:
+            - globals.set: {id: talk_text, value: '"WAIT"'}
+            # Pause the music first, or it drowns out the voice
+            - if:
+                condition:
+                  media_player.is_playing: audio_player
+                then:
+                  - if:
+                      condition:
+                        switch.is_on: bt_connection
+                      then:
+                        - globals.set: {id: talk_resume, value: "2"}
+                        - media_player.pause: audio_player
+                      else:
+                        - globals.set: {id: talk_resume, value: "1"}
+                        - media_player.pause: sendspin_group
+            # A speaker that stops while the mic is open cuts off the mic's sound
+            - wait_until:
+                condition:
+                  and:
+                    - speaker.is_stopped: audio_output
+                    - speaker.is_stopped: reply_output
+                timeout: 3s
+            - voice_assistant.start:
+                silence_detection: true
+            # Runs until the spoken reply has finished
+            - wait_until:
+                condition:
+                  not:
+                    voice_assistant.is_running:
+                timeout: 2min
+          else:
+            - globals.set: {id: talk_text, value: '"ERR"'}
+      - if:
+          condition:
+            lambda: return id(talk_resume) == 1;
+          then:
+            - media_player.play: sendspin_group
+      - if:
+          condition:
+            lambda: return id(talk_resume) == 2;
+          then:
+            - media_player.play: audio_player
+      - if:
+          condition:
+            lambda: return id(talk_text) == "ERR";
+          then:
+            - delay: 2s
+      - globals.set: {id: talk_text, value: '""'}
 
 button:
   - platform: template
@@ -410,7 +594,7 @@ font:
     glyphs: ": ."
   - file: "fonts/eight-bit-dragon.otf"
     id: text_font
-    size: 10
+    size: 8  # Capitals fill the 8 rows; 10 cut them off
 
 display:
   - platform: max7219digit
@@ -421,8 +605,8 @@ display:
     num_chips: 4
     intensity: 5
     lambda: |-
-      // Display off unless the alarm is ringing
-      bool show = id(display_power).state || id(alarm_ringing);
+      // Display off unless the alarm is ringing or someone is talking to it
+      bool show = id(display_power).state || id(alarm_ringing) || !id(talk_text).empty();
       it.turn_on_off(show);
       if (!show) return;
 
@@ -457,6 +641,13 @@ display:
         it.invert_on_off(flash);
         it.strftime(0, 5, id(digit_font_basis), TextAlign::CENTER_LEFT, "%H", now);
         it.strftime(17, 5, id(digit_font_basis), TextAlign::CENTER_LEFT, "%M", now);
+        return;
+      }
+
+      // Talking to Home Assistant
+      if (!id(talk_text).empty()) {
+        it.invert_on_off(false);
+        it.print(16, 0, id(text_font), TextAlign::TOP_CENTER, id(talk_text).c_str());
         return;
       }
 
