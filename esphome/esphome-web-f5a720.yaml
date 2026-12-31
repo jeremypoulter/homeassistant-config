@@ -1,3 +1,6 @@
+substitutions:
+  snooze_length: 9min
+
 esphome:
   name: esphome-web-f5a720
   friendly_name: ESP32 Audio Kit
@@ -138,13 +141,7 @@ binary_sensor:
     filters:
       - delayed_off: 10ms
     on_press:
-      - script.stop: ring_alarm
-      - if:
-          condition:
-            lambda: return id(alarm_ringing);
-          then:
-            - media_player.stop: audio_player
-            - globals.set: {id: alarm_ringing, value: "false"}
+      - script.execute: stop_alarm
   - platform: gpio
     pin:
       number: GPIO19
@@ -239,6 +236,28 @@ binary_sensor:
             - media_player.volume_up: audio_player
           else:
             - media_player.volume_up: sendspin_group
+  # External button from IO22 to GND. IO22 also drives the on-board LED D4.
+  - platform: gpio
+    pin:
+      number: GPIO22
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    name: Snooze or Stop Alarm
+    filters:
+      - delayed_on: 20ms
+      - delayed_off: 20ms
+    # Press: snooze straight away. Keep holding for 2s: stop until the next alarm.
+    on_press:
+      - script.execute: snooze_alarm
+    on_multi_click:
+      - timing:
+          - ON FOR AT LEAST 2s
+        # A hold straight after a short press must still count
+        invalid_cooldown: 0ms
+        then:
+          - script.execute: stop_alarm
 
 # ---- Clock display (MAX7219 on the JTAG header) and alarm ----
 spi:
@@ -288,6 +307,7 @@ datetime:
               condition:
                 switch.is_on: alarm_enabled
               then:
+                - script.stop: snooze_timer
                 - script.execute: ring_alarm
 
 script:
@@ -307,11 +327,45 @@ script:
                 media_url: "audio-file://alarm_sound"
             - delay: 1s
       - globals.set: {id: alarm_ringing, value: "false"}
+  # Silences the alarm but leaves any pending snooze alone
+  - id: silence_alarm
+    then:
+      - script.stop: ring_alarm
+      - if:
+          condition:
+            lambda: return id(alarm_ringing);
+          then:
+            - media_player.stop: audio_player
+            - globals.set: {id: alarm_ringing, value: "false"}
+  # Does nothing unless the alarm is ringing
+  - id: snooze_alarm
+    then:
+      - if:
+          condition:
+            lambda: return id(alarm_ringing);
+          then:
+            - script.execute: silence_alarm
+            - script.execute: snooze_timer
+  - id: snooze_timer
+    mode: restart
+    then:
+      - delay: ${snooze_length}
+      # Turning the alarm off during a snooze cancels it
+      - if:
+          condition:
+            switch.is_on: alarm_enabled
+          then:
+            - script.execute: ring_alarm
+  - id: stop_alarm
+    then:
+      - script.stop: snooze_timer
+      - script.execute: silence_alarm
 
 button:
   - platform: template
     name: "Stop Alarm"
     on_press:
+      - script.stop: snooze_timer
       - script.stop: ring_alarm
       - media_player.stop: audio_player
       - globals.set: {id: alarm_ringing, value: "false"}
