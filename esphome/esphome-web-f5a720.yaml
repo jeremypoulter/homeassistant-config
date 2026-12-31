@@ -125,11 +125,18 @@ voice_assistant:
   microphone: talk_mic
   media_player: audio_player
   on_listening:
-    - globals.set: {id: talk_text, value: '"TALK"'}
+    - if:
+        condition:
+          lambda: return id(talk_replied);
+        then:
+          - script.execute: reopen_mic
+        else:
+          - globals.set: {id: talk_text, value: '"TALK"'}
   on_stt_vad_end:
     - globals.set: {id: talk_text, value: '"WAIT"'}
   on_tts_start:
     - globals.set: {id: talk_text, value: '""'}
+    - globals.set: {id: talk_replied, value: "true"}
   on_error:
     - globals.set: {id: talk_text, value: '"ERR"'}
 
@@ -343,6 +350,9 @@ globals:
   # Shown instead of the clock while talking; empty shows the clock
   - id: talk_text
     type: std::string
+  # True once Home Assistant has replied, so the next listen is a follow-up
+  - id: talk_replied
+    type: bool
   # Which player to start again after talking: 0 none, 1 Music Assistant, 2 Bluetooth
   - id: talk_resume
     type: int
@@ -450,10 +460,38 @@ script:
             - voice_assistant.stop:
           else:
             - script.execute: talk
+  # Home Assistant can keep listening after a reply. The reply's speaker stops
+  # after the mic has opened and cuts off its sound, so open the mic again.
+  - id: reopen_mic
+    mode: single
+    then:
+      - wait_until:
+          condition:
+            and:
+              - speaker.is_stopped: audio_output
+              - speaker.is_stopped: reply_output
+          timeout: 3s
+      - if:
+          condition:
+            lambda: return id(talk_mic).is_running();
+          then:
+            - lambda: id(board_mics).stop();
+            - wait_until:
+                condition:
+                  lambda: return id(board_mics).is_stopped();
+                timeout: 1s
+            # Only if the talk hasn't ended meanwhile, or the mic would stay on
+            - if:
+                condition:
+                  lambda: return !id(talk_mic).is_stopped();
+                then:
+                  - lambda: id(board_mics).start();
+                  - globals.set: {id: talk_text, value: '"TALK"'}
   - id: talk
     mode: single
     then:
       - globals.set: {id: talk_resume, value: "0"}
+      - globals.set: {id: talk_replied, value: "false"}
       - if:
           condition:
             voice_assistant.connected:
@@ -473,11 +511,13 @@ script:
                       else:
                         - globals.set: {id: talk_resume, value: "1"}
                         - media_player.pause: sendspin_group
-                  - wait_until:
-                      condition:
-                        not:
-                          media_player.is_playing: audio_player
-                      timeout: 2s
+            # A speaker that stops while the mic is open cuts off the mic's sound
+            - wait_until:
+                condition:
+                  and:
+                    - speaker.is_stopped: audio_output
+                    - speaker.is_stopped: reply_output
+                timeout: 3s
             - voice_assistant.start:
                 silence_detection: true
             # Runs until the spoken reply has finished
