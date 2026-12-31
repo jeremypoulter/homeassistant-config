@@ -554,7 +554,7 @@ font:
     glyphs: ": ."
   - file: "fonts/eight-bit-dragon.otf"
     id: text_font
-    size: 10
+    size: 8  # Capitals fill the 8 rows; 10 cut them off
 
 display:
   - platform: max7219digit
@@ -607,7 +607,7 @@ display:
       // Talking to Home Assistant
       if (!id(talk_text).empty()) {
         it.invert_on_off(false);
-        it.print(16, 4, id(text_font), TextAlign::CENTER, id(talk_text).c_str());
+        it.print(16, 0, id(text_font), TextAlign::TOP_CENTER, id(talk_text).c_str());
         return;
       }
 
